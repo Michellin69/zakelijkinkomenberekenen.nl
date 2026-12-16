@@ -170,6 +170,13 @@ export function Footer() {
               <span>info@zakelijkinkomenberekenen.nl</span>
             </div>
           </div>
+          <div>
+            <div style={{ color: "#fff", fontWeight: 600, marginBottom: 10, fontSize: 11, letterSpacing: "0.06em", textTransform: "uppercase" }}>Meer rekentools</div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <a href="https://financieleberekeningen.nl/">financieleberekeningen.nl</a>
+              <span style={{ fontSize: 12, color: "rgba(255,255,255,0.4)", maxWidth: 220 }}>Pensioen, belasting, vermogen en maximale hypotheek</span>
+            </div>
+          </div>
         </div>
         <div style={{ borderTop: "1px solid rgba(255,255,255,0.12)", paddingTop: 20, display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 8, fontSize: 12, color: "rgba(255,255,255,0.35)" }}>
           <span>&copy; {new Date().getFullYear()} Lindenburg Financieel Advies &middot; Amstelveen</span>
