@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { BALANS, RESULTAAT, INVOER, consolideer, geld, lees } from "./bereken";
 import { maakPdf } from "./pdf";
+import { overtypen } from "../overtypen";
 
 const MAX_BVS = 6;
 const JAAR = new Date().getFullYear();
@@ -20,15 +21,6 @@ const eur = (n) => { const a = Math.round(n); return (a < 0 ? "−" : "") + "€
 const getal = (n) => { const a = Math.round(n); return a === 0 ? "–" : (a < 0 ? "−" : "") + Math.abs(a).toLocaleString("nl-NL"); };
 const proc = (n) => (n === null ? "n.v.t." : n.toLocaleString("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%");
 const ratio = (n) => (n === null ? "n.v.t." : n.toLocaleString("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-
-/* Selecteert de inhoud bij het aanklikken, zodat typen het oude bedrag vervangt.
-   Bij de eerste klik mag het loslaten van de muis die selectie niet opheffen;
-   een tweede klik zet de cursor gewoon op zijn plek. */
-const overtypen = {
-  onMouseDown: (e) => { if (document.activeElement !== e.currentTarget) e.currentTarget.dataset.net = "1"; },
-  onFocus: (e) => e.currentTarget.select(),
-  onMouseUp: (e) => { if (e.currentTarget.dataset.net) { delete e.currentTarget.dataset.net; e.preventDefault(); e.currentTarget.select(); } },
-};
 
 const heeftCijfers = (bv) => INVOER.some((r) => (bv[r.k] || "").trim());
 
