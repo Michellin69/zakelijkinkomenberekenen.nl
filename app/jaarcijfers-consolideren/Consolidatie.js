@@ -84,7 +84,15 @@ export default function Consolidatie() {
     const v = r.verschil;
     v.balans.forEach((d, i) => Math.abs(d) > 2 && blokkades.push(`De balans van ${namen[i]} sluit niet. De activa zijn ${eur(Math.abs(d))} ${d > 0 ? "hoger" : "lager"} dan de passiva.`));
     if (Math.abs(v.rc) > 5) meldingen.push(`De onderlinge vorderingen (${eur(r.per.reduce((s, p) => s + p.groepV, 0))}) en schulden (${eur(r.per.reduce((s, p) => s + p.groepS, 0))}) zijn niet gelijk. Het verschil van ${eur(Math.abs(v.rc))} blijft als kortlopende ${v.rc > 0 ? "vordering" : "schuld"} op de balans staan.`);
-    if (Math.abs(v.omzet) > 5) meldingen.push(`De omzet aan eigen BV's (${eur(r.per.reduce((s, p) => s + p.groepO, 0))}) en de kosten van eigen BV's (${eur(r.per.reduce((s, p) => s + p.groepK, 0))}) zijn niet gelijk. Alleen het laagste bedrag is weggestreept. De winst verandert hier niet door.`);
+    const f = r.fee;
+    // Leeg gelaten is iets anders dan een ingevulde 0: met een 0 bevestigt de bezoeker dat er geen onderlinge omzet is.
+    if (r.per[0].omzet > 0 && !(bvs[0].groepO || "").trim()) meldingen.push(`${namen[0]} heeft ${eur(r.per[0].omzet)} omzet, maar bij "Waarvan aan eigen BV's" is niets ingevuld. Bij een holding is dit vaak managementfee. Vul dat deel in, en bij de werk-BV hetzelfde bedrag bij "Waarvan van eigen BV's". Anders tellen omzet en kosten van de groep dubbel. Komt de omzet niet van eigen BV's? Vul dan 0 in.`);
+    if (!f.gelijk) {
+      const minder = f.verschil > 0 ? "kosten" : "omzet";
+      meldingen.push(`De managementfee en andere onderlinge omzet sluiten niet aan. Als omzet aan eigen BV's staat er ${eur(f.omzet)}, als kosten van eigen BV's ${eur(f.kosten)}. Er ontbreekt ${eur(Math.abs(f.verschil))} aan de kant van de ${minder}. Controleer of het hele bedrag in de ${minder} van de andere BV staat. ${f.verschil > 0 ? "Staat het daar niet in, dan is de winst van de groep te hoog." : "Staat het daar niet in, dan is de winst van de groep te laag."} Let ook op btw en op verschillen in boekjaar.`);
+    } else if (f.zelfde.length) {
+      meldingen.push(`Bij ${f.zelfde.map((i) => namen[i]).join(" en ")} staan de onderlinge omzet en kosten in dezelfde BV. Een managementfee hoort bij de ene BV in de omzet en bij de andere BV in de kosten.`);
+    }
     if (Math.abs(v.deel) > 5) meldingen.push(`De boekwaarde van de deelnemingen is ${eur(Math.abs(v.deel))} ${v.deel > 0 ? "hoger" : "lager"} dan het eigen vermogen van de dochters. Daardoor wijkt het eigen vermogen van de groep af van dat van ${namen[0]}. Dit kan kloppen, bijvoorbeeld als de deelneming tegen de aankoopprijs op de balans staat.`);
   }
   const klaar = r && !blokkades.length;
@@ -203,6 +211,7 @@ export default function Consolidatie() {
       <div aria-live="polite">
         {blokkades.map((m) => <div key={m} style={{ marginTop: 12, padding: "12px 16px", borderRadius: 8, background: "var(--danger-bg)", color: "var(--danger)", fontSize: 13, lineHeight: 1.6 }}>{m}</div>)}
         {meldingen.map((m) => <div key={m} style={{ marginTop: 12, padding: "12px 16px", borderRadius: 8, background: "var(--warn-bg)", border: "1px solid var(--warn-border)", color: "var(--warn)", fontSize: 13, lineHeight: 1.6 }}>{m}</div>)}
+        {r && r.fee.omzet > 0 && r.fee.gelijk && !r.fee.zelfde.length && <div style={{ marginTop: 12, padding: "12px 16px", borderRadius: 8, background: "var(--success-bg)", color: "var(--success)", fontSize: 13, lineHeight: 1.6 }}>✓ De managementfee en andere onderlinge omzet sluiten aan: {eur(r.fee.omzet)} staat bij de ene BV in de omzet en bij de andere in de kosten.</div>}
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 20, marginTop: 28, alignItems: "flex-start" }}>
