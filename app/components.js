@@ -95,6 +95,7 @@ export function Nav() {
     { href: "/toetsinkomen-dga-nhg", label: "DGA NHG" },
     { href: "/toetsinkomen-dga", label: "DGA Regulier" },
     { href: "/maximale-hypotheek", label: "Max. hypotheek" },
+    { href: "/jaarcijfers-consolideren", label: "Consolidatie" },
     { href: "/veelgestelde-vragen", label: "FAQ" },
     { href: "/contact", label: "Contact" },
   ];
@@ -114,7 +115,7 @@ export function Nav() {
         <div className="nav-desktop" style={{ display: "flex", gap: 2, alignItems: "center" }}>
           {links.map((l) => (
             <Link key={l.href} href={l.href} style={{
-              padding: "7px 14px", borderRadius: "var(--radius-sm)", fontSize: 13, fontWeight: isActive(l.href) ? 600 : 400,
+              padding: "7px 9px", whiteSpace: "nowrap", borderRadius: "var(--radius-sm)", fontSize: 13, fontWeight: isActive(l.href) ? 600 : 400,
               color: isActive(l.href) ? "var(--primary)" : "var(--text-sec)",
               background: isActive(l.href) ? "var(--primary-ghost)" : "transparent",
               transition: "all .15s",
@@ -170,6 +171,7 @@ export function Footer() {
               <Link href="/toetsinkomen-dga-nhg" style={{ transition: "color .15s" }}>DGA / BV NHG</Link>
               <Link href="/toetsinkomen-dga" style={{ transition: "color .15s" }}>DGA / BV regulier</Link>
               <Link href="/maximale-hypotheek" style={{ transition: "color .15s" }}>Maximale hypotheek 2027</Link>
+              <Link href="/jaarcijfers-consolideren" style={{ transition: "color .15s" }}>Jaarcijfers consolideren</Link>
             </div>
           </div>
           <div>
