@@ -21,6 +21,15 @@ const getal = (n) => { const a = Math.round(n); return a === 0 ? "–" : (a < 0 
 const proc = (n) => (n === null ? "n.v.t." : n.toLocaleString("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%");
 const ratio = (n) => (n === null ? "n.v.t." : n.toLocaleString("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
+/* Selecteert de inhoud bij het aanklikken, zodat typen het oude bedrag vervangt.
+   Bij de eerste klik mag het loslaten van de muis die selectie niet opheffen;
+   een tweede klik zet de cursor gewoon op zijn plek. */
+const overtypen = {
+  onMouseDown: (e) => { if (document.activeElement !== e.currentTarget) e.currentTarget.dataset.net = "1"; },
+  onFocus: (e) => e.currentTarget.select(),
+  onMouseUp: (e) => { if (e.currentTarget.dataset.net) { delete e.currentTarget.dataset.net; e.preventDefault(); e.currentTarget.select(); } },
+};
+
 const heeftCijfers = (bv) => INVOER.some((r) => (bv[r.k] || "").trim());
 
 const STIJL = `
@@ -132,6 +141,7 @@ export default function Consolidatie() {
           {g.som ? (r ? getal(r.per[i][g.k]) : "–") : (
             <input className="cs-invoer" type="text" inputMode="text" autoComplete="off" placeholder="0" value={bv[g.k] || ""}
               aria-label={`${g.label}, ${namen[i]}`} aria-invalid={gelezen[i].fout.includes(g.k) || undefined}
+              {...overtypen}
               onChange={(e) => zet(i, g.k, e.target.value)}
               onBlur={(e) => { const t = e.target.value, n = geld(t); if (t.trim() && !Number.isNaN(n)) { const net = n.toLocaleString("nl-NL", { maximumFractionDigits: 2 }); if (net !== t) zet(i, g.k, net); } }} />
           )}
@@ -146,7 +156,7 @@ export default function Consolidatie() {
     <section style={{ maxWidth: 1080, margin: "0 auto", padding: "40px 24px 64px" }}>
       <style>{STIJL}</style>
       <div style={{ maxWidth: 680, marginBottom: 24 }}>
-        <div style={{ display: "inline-block", padding: "4px 12px", borderRadius: "var(--radius-sm)", background: "var(--warn-bg)", border: "1px solid var(--warn-border)", color: "var(--warn)", fontSize: 11, fontWeight: 600, marginBottom: 14 }}>Testversie</div>
+        <div style={{ display: "inline-block", padding: "4px 12px", borderRadius: "var(--radius-sm)", background: "var(--primary-ghost)", border: "1px solid var(--primary-border)", color: "var(--primary)", fontSize: 11, fontWeight: 600, marginBottom: 14 }}>Holding en werk-BV&apos;s</div>
         <h1 style={{ fontSize: "clamp(24px, 4vw, 32px)", fontWeight: 700, margin: "0 0 10px", color: "var(--text)", letterSpacing: "-0.025em", lineHeight: 1.2 }}>Jaarcijfers van uw BV&apos;s consolideren</h1>
         <p style={{ fontSize: 15, color: "var(--text-sec)", margin: 0, lineHeight: 1.6 }}>
           Vul per BV de cijfers uit de jaarrekening in. De tool telt ze op, streept onderlinge posten weg en toont de solvabiliteit en liquiditeit van de hele groep. Uw cijfers blijven in uw browser en worden niet opgeslagen.
@@ -184,7 +194,7 @@ export default function Consolidatie() {
               <th className="cs-label" style={{ fontSize: 12, color: "var(--text-sec)" }}>Bedragen in euro&apos;s</th>
               {bvs.map((bv, i) => (
                 <th key={i} className={actief(i)} style={{ verticalAlign: "top", paddingTop: 14 }}>
-                  <input className="cs-invoer cs-naam" value={bv.naam} maxLength={40} aria-label={`Naam van BV ${i + 1}`} onChange={(e) => zet(i, "naam", e.target.value)} />
+                  <input className="cs-invoer cs-naam" value={bv.naam} maxLength={40} aria-label={`Naam van BV ${i + 1}`} {...overtypen} onChange={(e) => zet(i, "naam", e.target.value)} />
                   <div style={{ fontSize: 11, fontWeight: 400, color: "var(--text-sec)", textAlign: "left", marginTop: 4 }}>
                     {i === 0 ? "Moedermaatschappij" : bvs.length > 2 ? <button type="button" onClick={() => verwijder(i)} aria-label={`${namen[i]} verwijderen`} style={{ font: "inherit", border: "none", background: "none", padding: "2px 0", textDecoration: "underline", color: "inherit", cursor: "pointer" }}>Verwijderen</button> : "Dochter"}
                   </div>
