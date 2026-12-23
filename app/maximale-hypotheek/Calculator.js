@@ -244,7 +244,8 @@ export default function MaximaleHypotheek() {
 
           <Groep titel="Verplichtingen">
             <Bedrag label="Leningen en private lease" hint="Bedrag per maand" value={v.lening} onChange={zet("lening")} fout={fout.has("lening")} />
-            <Bedrag label="Studieschuld" hint="Termijn DUO per maand" value={v.studie} onChange={zet("studie")} fout={fout.has("studie")} />
+            <Bedrag label="Studieschuld" value={v.studie} onChange={zet("studie")} fout={fout.has("studie")}
+              hint={<>Termijn DUO per maand. Uw maandbedrag staat in <a href="https://duo.nl/particulier/studieschuld-terugbetalen/overzicht-studieschuld.jsp" target="_blank" rel="noopener noreferrer" style={{ color: "var(--primary)", textDecoration: "underline" }}>Mijn DUO</a>; zo <a href="https://duo.nl/particulier/studieschuld-terugbetalen/berekening-maandbedrag.jsp" target="_blank" rel="noopener noreferrer" style={{ color: "var(--primary)", textDecoration: "underline" }}>berekent DUO het maandbedrag</a>.</>} />
             <Bedrag label="Doorlopend krediet, creditcard" hint="Totale limiet" value={v.limiet} onChange={zet("limiet")} fout={fout.has("limiet")} />
             <Bedrag label="Partneralimentatie die u betaalt" hint="Bruto per maand" value={v.alib} onChange={zet("alib")} fout={fout.has("alib")} />
             <Bedrag label="Partneralimentatie die u ontvangt" hint="Bruto per maand" value={v.alio} onChange={zet("alio")} fout={fout.has("alio")} />
