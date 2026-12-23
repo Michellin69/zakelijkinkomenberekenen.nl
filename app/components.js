@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { overtypen } from "./overtypen";
 
 /* Aan/uit-schakelaar met titel en korte uitleg */
 function Schakelaar({ aan, onChange, titel, uitleg }) {
@@ -214,6 +215,7 @@ export function Input({ label, value, onChange, hint, prefix = "€" }) {
         )}
         <input
           type="text" inputMode="decimal" value={value} placeholder="0"
+          {...overtypen}
           onChange={(e) => onChange(e.target.value.replace(/[^0-9.,\-]/g, ""))}
           style={{ flex: 1, padding: "0 12px", height: 42, border: "none", outline: "none", fontSize: 14, color: "var(--text)", background: "transparent" }}
         />

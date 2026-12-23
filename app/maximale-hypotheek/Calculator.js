@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { overtypen } from "../overtypen";
 
 /* ── Leennormen 2027 ───────────────────────────────────────────
    Financieringslastpercentages uit de Wijzigingsregeling hypothecair
@@ -81,7 +82,7 @@ function Bedrag({ label, hint, value, onChange, fout }) {
     <Veld label={label} hint={hint}>
       <div style={{ display: "flex", border: `1.5px solid ${fout ? "var(--danger)" : "var(--border)"}`, borderRadius: "var(--radius-sm)", overflow: "hidden", background: "#fff" }}>
         <span style={{ padding: "0 11px", fontSize: 13, color: "var(--text-ter)", fontWeight: 500, background: "var(--surface-alt)", borderRight: "1px solid var(--border-light)", lineHeight: "42px" }}>€</span>
-        <input type="text" inputMode="decimal" value={value} placeholder="0" aria-invalid={fout || undefined}
+        <input type="text" {...overtypen} inputMode="decimal" value={value} placeholder="0" aria-invalid={fout || undefined}
           onChange={(e) => onChange(e.target.value)}
           onBlur={() => { const v = geld(value); if (value.trim() && v >= 0) onChange(v.toLocaleString("nl-NL", { maximumFractionDigits: 2 })); }}
           style={{ flex: 1, padding: "0 12px", height: 42, border: "none", outline: "none", fontSize: 14, color: "var(--text)", background: "transparent", fontFamily: "inherit" }} />
@@ -226,13 +227,13 @@ export default function MaximaleHypotheek() {
 
           <Groep titel="Hypotheek">
             <Veld label="Hypotheekrente (%)">
-              <input type="text" inputMode="decimal" value={v.rente} onChange={(e) => zet("rente")(e.target.value)} style={{ ...veld, borderColor: fout.has("rente") ? "var(--danger)" : "var(--border)" }} />
+              <input type="text" {...overtypen} inputMode="decimal" value={v.rente} onChange={(e) => zet("rente")(e.target.value)} style={{ ...veld, borderColor: fout.has("rente") ? "var(--danger)" : "var(--border)" }} />
             </Veld>
             <Keuze label="Rentevaste periode" value={v.vast} onChange={zet("vast")} opties={[["lang", "10 jaar of langer"], ["kort", "Korter dan 10 jaar"], ["heel", "Korter, dan volledig afgelost"]]} />
             <Keuze label="Rente aftrekbaar in box 1?" value={v.aftrek} onChange={zet("aftrek")} opties={[["ja", "Ja, helemaal"], ["deels", "Deels"], ["nee", "Nee (box 3)"]]} />
             {v.aftrek === "deels" && <Bedrag label="Niet-aftrekbaar deel (box 3)" value={v.box3} onChange={zet("box3")} fout={fout.has("box3")} />}
             <Veld label="Looptijd in jaren">
-              <input type="text" inputMode="numeric" value={v.jaren} onChange={(e) => zet("jaren")(e.target.value)} style={{ ...veld, borderColor: fout.has("jaren") ? "var(--danger)" : "var(--border)" }} />
+              <input type="text" {...overtypen} inputMode="numeric" value={v.jaren} onChange={(e) => zet("jaren")(e.target.value)} style={{ ...veld, borderColor: fout.has("jaren") ? "var(--danger)" : "var(--border)" }} />
             </Veld>
           </Groep>
 
