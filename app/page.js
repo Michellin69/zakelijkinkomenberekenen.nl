@@ -31,7 +31,7 @@ const faqJsonLd = {
       "name": "Tot welk bedrag is een hypotheek met NHG mogelijk?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "In 2026 is een hypotheek met NHG mogelijk bij een aankoopbedrag tot maximaal € 470.000. Ligt het aankoopbedrag hoger, dan sluit u een hypotheek zonder NHG af. De NHG-grens wordt elk jaar opnieuw vastgesteld."
+        "text": "Vanaf 1 januari 2027 is een hypotheek met NHG mogelijk bij een aankoopbedrag tot maximaal € 500.000 (in 2026 was dat € 470.000). Ligt het aankoopbedrag hoger, dan sluit u een hypotheek zonder NHG af. De NHG-grens wordt elk jaar opnieuw vastgesteld."
       }
     },
     {

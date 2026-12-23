@@ -46,7 +46,15 @@ const fmt = (n) =>
   new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(n);
 const pct = (n) =>
   new Intl.NumberFormat("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + "%";
-const num = (v) => parseFloat(v) || 0;
+/* Bedragen in Nederlandse notatie: 60.000 = zestigduizend, 1.250,50 = met centen.
+   Een punt geldt als duizendtal-scheiding, een komma als decimaalteken. */
+const num = (v) => {
+  let t = String(v ?? "").replace(/[€\s]/g, "");
+  if (!t) return 0;
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+  return parseFloat(t) || 0;
+};
 
 /* Boekjaren: de bezoeker kiest het laatste boekjaar (vorig jaar of dit jaar);
    de twee jaren daarvoor volgen automatisch. Schuift elk jaar vanzelf mee. */
@@ -86,6 +94,7 @@ export function Nav() {
     { href: "/toetsinkomen-zzp", label: "IB Regulier" },
     { href: "/toetsinkomen-dga-nhg", label: "DGA NHG" },
     { href: "/toetsinkomen-dga", label: "DGA Regulier" },
+    { href: "/maximale-hypotheek", label: "Max. hypotheek" },
     { href: "/veelgestelde-vragen", label: "FAQ" },
     { href: "/contact", label: "Contact" },
   ];
@@ -160,6 +169,7 @@ export function Footer() {
               <Link href="/toetsinkomen-zzp" style={{ transition: "color .15s" }}>IB-ondernemer regulier</Link>
               <Link href="/toetsinkomen-dga-nhg" style={{ transition: "color .15s" }}>DGA / BV NHG</Link>
               <Link href="/toetsinkomen-dga" style={{ transition: "color .15s" }}>DGA / BV regulier</Link>
+              <Link href="/maximale-hypotheek" style={{ transition: "color .15s" }}>Maximale hypotheek 2027</Link>
             </div>
           </div>
           <div>
@@ -201,8 +211,8 @@ export function Input({ label, value, onChange, hint, prefix = "€" }) {
           <span style={{ padding: "0 11px", fontSize: 13, color: "var(--text-ter)", fontWeight: 500, background: "var(--surface-alt)", borderRight: "1px solid var(--border-light)", lineHeight: "42px" }}>{prefix}</span>
         )}
         <input
-          type="text" inputMode="numeric" value={value} placeholder="0"
-          onChange={(e) => onChange(e.target.value.replace(/[^0-9.\-]/g, ""))}
+          type="text" inputMode="decimal" value={value} placeholder="0"
+          onChange={(e) => onChange(e.target.value.replace(/[^0-9.,\-]/g, ""))}
           style={{ flex: 1, padding: "0 12px", height: 42, border: "none", outline: "none", fontSize: 14, color: "var(--text)", background: "transparent" }}
         />
       </div>
@@ -338,7 +348,7 @@ export function IBCalcPage({ nhg }) {
         </h1>
         <p style={{ fontSize: 15, color: "var(--text-sec)", margin: 0, lineHeight: 1.6 }}>
           {nhg
-            ? "Bereken uw toetsinkomen als ZZP’er, eenmanszaak of VoF conform NHG-toetskaders, inclusief balanstoets (solvabiliteit ≥25% en liquiditeit ≥1). NHG is in 2026 mogelijk bij een aankoopbedrag tot € 470.000."
+            ? "Bereken uw toetsinkomen als ZZP’er, eenmanszaak of VoF conform NHG-toetskaders, inclusief balanstoets (solvabiliteit ≥25% en liquiditeit ≥1). NHG is in 2027 mogelijk bij een aankoopbedrag tot € 500.000."
             : "Bereken uw toetsinkomen als ZZP’er, eenmanszaak of VoF conform reguliere normen van geldverstrekkers, inclusief balanstoets."
           }
         </p>
@@ -529,7 +539,7 @@ export function DGACalcPage({ nhg }) {
         </h1>
         <p style={{ fontSize: 15, color: "var(--text-sec)", margin: 0, lineHeight: 1.6 }}>
           {nhg
-            ? "Bereken uw toetsinkomen als DGA (≥5% aandeelhouder) conform NHG-toetskaders. Inclusief dubbele balanstoets en overwinst (75%). NHG is in 2026 mogelijk bij een aankoopbedrag tot € 470.000."
+            ? "Bereken uw toetsinkomen als DGA (≥5% aandeelhouder) conform NHG-toetskaders. Inclusief dubbele balanstoets en overwinst (75%). NHG is in 2027 mogelijk bij een aankoopbedrag tot € 500.000."
             : "Bereken uw toetsinkomen als DGA (≥5% aandeelhouder) conform reguliere normen. Inclusief dubbele balanstoets en overwinst (tot 100%, afhankelijk van de geldverstrekker)."
           }
         </p>
@@ -740,7 +750,7 @@ export function HomePage() {
         {[
           { q: "Wat is toetsinkomen?", a: "Het toetsinkomen is het inkomen waarmee een geldverstrekker berekent hoeveel hypotheek u maximaal kunt krijgen. Voor ondernemers is dat geen vast salaris, maar een berekening op basis van de winst of het salaris van de afgelopen jaren, waarbij ook wordt gekeken of uw onderneming financieel gezond is." },
           { q: "Wat is het verschil tussen toetsinkomen met en zonder NHG?", a: "Voor een IB-ondernemer wordt met NHG altijd gekeken naar de winst uit uw eenmanszaak of vof, plus eventueel inkomen uit loondienst, over de afgelopen drie jaar. Zonder NHG gebruiken geldverstrekkers ook andere rekenmethodes om uw inkomen te bepalen, zoals een gewogen gemiddelde. Voor een DGA telt met NHG maximaal 75% van de overwinst mee als toetsinkomen. Zonder NHG verschilt dit per geldverstrekker en kan soms ook 100% van de overwinst worden meegenomen." },
-          { q: "Tot welk bedrag is een hypotheek met NHG mogelijk?", a: "In 2026 is een hypotheek met NHG mogelijk bij een aankoopbedrag tot maximaal € 470.000. Ligt het aankoopbedrag hoger, dan sluit u een hypotheek zonder NHG af. De NHG-grens wordt elk jaar opnieuw vastgesteld." },
+          { q: "Tot welk bedrag is een hypotheek met NHG mogelijk?", a: "Vanaf 1 januari 2027 is een hypotheek met NHG mogelijk bij een aankoopbedrag tot maximaal € 500.000 (in 2026 was dat € 470.000). Ligt het aankoopbedrag hoger, dan sluit u een hypotheek zonder NHG af. De NHG-grens wordt elk jaar opnieuw vastgesteld." },
           { q: "Wat is de balanstoets?", a: "Met de balanstoets beoordeelt de geldverstrekker of uw onderneming financieel gezond is. Er wordt gekeken naar de solvabiliteit (hoeveel van het totale vermogen eigen vermogen is) en de liquiditeit (of de onderneming haar kortlopende schulden kan betalen). Bij een DGA komt daar de dubbele balanstoets bij: er wordt berekend hoeveel er maximaal uit de BV kan worden uitgekeerd met behoud van voldoende solvabiliteit en liquiditeit. De laagste van die twee bepaalt hoeveel overwinst kan meetellen." },
         ].map((faq, i) => (
           <div key={i} style={{ padding: "18px 0", borderBottom: "1px solid var(--border)" }}>
