@@ -30,9 +30,9 @@ export const BALANS = [
 export const RESULTAAT = [
   { kop: "Winst en verlies" },
   { k: "omzet", label: "Omzet", hint: "Totaal, inclusief eigen BV's" },
-  { k: "groepO", label: "Waarvan aan eigen BV's", hint: "Zoals management fee", groep: true, waarvan: "omzet", min: true },
+  { k: "groepO", label: "Waarvan aan eigen BV's", hint: "Zoals managementfee", groep: true, waarvan: "omzet", min: true },
   { k: "kosten", label: "Bedrijfskosten", hint: "Totaal, als positief bedrag", min: true },
-  { k: "groepK", label: "Waarvan van eigen BV's", hint: "Zoals management fee", groep: true, waarvan: "kosten", min: true },
+  { k: "groepK", label: "Waarvan van eigen BV's", hint: "Zoals managementfee", groep: true, waarvan: "kosten", min: true },
   { k: "bedrijf", label: "Bedrijfsresultaat", som: true },
   { k: "finres", label: "Financiële baten en lasten", hint: "Lasten met een minteken" },
   { k: "voor", label: "Resultaat voor belasting", som: true },
@@ -80,6 +80,16 @@ export const kengetallen = (ev, totaal, vlottend, kort) => ({
   werk: vlottend - kort,
 });
 
+/* Sluit de onderlinge omzet (zoals managementfee) aan op de onderlinge kosten?
+   zelfde = BV's met alleen bedragen bij zichzelf: omzet aan een eigen BV hoort
+   bij een ándere BV in de kosten te staan, en andersom. */
+export function controleerFee(bvs) {
+  const omzet = bvs.reduce((s, b) => s + b.groepO, 0), kosten = bvs.reduce((s, b) => s + b.groepK, 0);
+  const gelijk = Math.abs(omzet - kosten) <= 5;
+  const zelfde = bvs.flatMap((b, i) => (b.groepO > kosten - b.groepK + 5 || b.groepK > omzet - b.groepO + 5 ? [i] : []));
+  return { omzet, kosten, verschil: omzet - kosten, gelijk, zelfde };
+}
+
 /* bvs: getallen per BV, de eerste is de moedermaatschappij. */
 export function consolideer(bvs) {
   const per = bvs.map(metTotalen);
@@ -97,6 +107,7 @@ export function consolideer(bvs) {
 
   const kort = cons.kort + cons.groepS;
   return {
+    fee: controleerFee(bvs),
     per, elim: metTotalen(elim), cons,
     basis: kengetallen(cons.ev, cons.activa, cons.vlottend, kort),
     // Rekening-courant DGA volledig van eigen vermogen en vlottende activa af
@@ -104,7 +115,6 @@ export function consolideer(bvs) {
     verschil: {
       balans: per.map((p) => p.activa - p.passiva),
       rc: som.groepV - som.groepS,
-      omzet: som.groepO - som.groepK,
       deel: som.deel - per.slice(1).reduce((s, p) => s + p.ev, 0),
     },
   };
